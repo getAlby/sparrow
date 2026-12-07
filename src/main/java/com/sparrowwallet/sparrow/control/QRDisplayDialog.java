@@ -64,6 +64,9 @@ public class QRDisplayDialog extends Dialog<ButtonType> {
 
     private QRDensity defaultDensity;
 
+    //A density the receiving device needs, used instead of the global setting; changing it in this dialog applies to this dialog only
+    private QRDensity densityOverride;
+
     private final ImageView qrImageView;
 
     private AnimateQRService animateQRService;
@@ -89,7 +92,16 @@ public class QRDisplayDialog extends Dialog<ButtonType> {
     }
 
     public QRDisplayDialog(UR ur, BBQR bbqr, String raw, boolean addLegacyEncodingOption, boolean addScanButton, QREncoding defaultEncoding) {
+        this(ur, bbqr, raw, addLegacyEncodingOption, addScanButton, defaultEncoding, null);
+    }
+
+    public QRDisplayDialog(UR ur, BBQR bbqr, boolean addLegacyEncodingOption, boolean addScanButton, QREncoding defaultEncoding, QRDensity densityOverride) {
+        this(ur, bbqr, null, addLegacyEncodingOption, addScanButton, defaultEncoding, densityOverride);
+    }
+
+    public QRDisplayDialog(UR ur, BBQR bbqr, String raw, boolean addLegacyEncodingOption, boolean addScanButton, QREncoding defaultEncoding, QRDensity densityOverride) {
         this.ur = ur;
+        this.densityOverride = densityOverride;
         this.bbqr = bbqr;
         this.addLegacyEncodingOption = bbqr == null && addLegacyEncodingOption;
 
@@ -317,6 +329,10 @@ public class QRDisplayDialog extends Dialog<ButtonType> {
     }
 
     private QRDensity getQRDensity() {
+        if(densityOverride != null) {
+            return densityOverride;
+        }
+
         return Config.get().getQrDensity() == null ? defaultDensity : Config.get().getQrDensity();
     }
 
@@ -404,7 +420,11 @@ public class QRDisplayDialog extends Dialog<ButtonType> {
                             }
                         }
 
-                        Config.get().setQrDensity(densityComboBox.getValue());
+                        if(densityOverride != null) {
+                            densityOverride = densityComboBox.getValue();
+                        } else {
+                            Config.get().setQrDensity(densityComboBox.getValue());
+                        }
                         changeQRDensity();
                     });
 

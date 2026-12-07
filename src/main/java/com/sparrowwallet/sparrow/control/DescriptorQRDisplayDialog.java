@@ -10,7 +10,11 @@ import javafx.scene.control.Button;
 
 public class DescriptorQRDisplayDialog extends QRDisplayDialog {
     public DescriptorQRDisplayDialog(String walletName, String outputDescriptor, UR ur, BBQR bbqr, QREncoding encoding) {
-        super(ur, bbqr, false, false, encoding);
+        this(walletName, outputDescriptor, ur, bbqr, encoding, null);
+    }
+
+    public DescriptorQRDisplayDialog(String walletName, String outputDescriptor, UR ur, BBQR bbqr, QREncoding encoding, QRDensity densityOverride) {
+        super(ur, bbqr, false, false, encoding, densityOverride);
         setTitle("Wallet Descriptor");
 
         DialogPane dialogPane = getDialogPane();

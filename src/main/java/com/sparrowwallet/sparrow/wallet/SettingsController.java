@@ -402,7 +402,8 @@ public class SettingsController extends WalletFormController implements Initiali
 
         UR cryptoOutputUR = registryItem.toUR();
         BBQR bbqr = addBbqrOption ? new BBQR(BBQRType.UNICODE, outputDescriptor.toString(true).getBytes(StandardCharsets.UTF_8)) : null;
-        QRDisplayDialog qrDisplayDialog = new DescriptorQRDisplayDialog(walletForm.getWallet().getFullDisplayName(), outputDescriptor.toString(true), cryptoOutputUR, bbqr, encoding);
+        QRDensity densityOverride = walletForm.getWallet().getKeystores().stream().anyMatch(keystore -> keystore.getWalletModel().requiresLowQrDensity()) ? QRDensity.LOW : null;
+        QRDisplayDialog qrDisplayDialog = new DescriptorQRDisplayDialog(walletForm.getWallet().getFullDisplayName(), outputDescriptor.toString(true), cryptoOutputUR, bbqr, encoding, densityOverride);
         qrDisplayDialog.initOwner(showDescriptorQR.getScene().getWindow());
         qrDisplayDialog.showAndWait();
     }
